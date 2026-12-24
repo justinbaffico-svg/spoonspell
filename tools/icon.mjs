@@ -1,0 +1,6 @@
+// Renders the app icons from the game's own Wren model.
+import { launch } from '../tests/lib.mjs'; import { writeFile } from 'node:fs/promises';
+const { page, done } = await launch({ width: 512, height: 512 });
+await page.evaluate(async () => { const { G } = __spoon; G.auto = false; G.manual = true; for (let i = 0; i < 200; i++) G.step(1 / 60); G.goose.root.visible = false; for (const l of G.letters) l.p.free(); const h = G.h; h.root.position.set(0, 0, 3); h.root.rotation.y = .32; h.root.scale.setScalar(1.45); h.R.position.set(.62, 1.25, .3); h.R.rotation.x = .1; h.sp.rotation.x = .1; for (const e of document.body.children) if (e.id !== 'c') e.style.display = 'none'; window.shoot = k => { G.cam.aspect = 1; G.cam.fov = 30; G.cam.updateProjectionMatrix(); G.cam.position.set(.2, 2.7, 3 + 7.6 * k); G.cam.lookAt(.12, 2.05, 3); }; });
+for (const [name, size, k] of [['icon-512', 512, 1], ['icon-192', 192, 1], ['icon-180', 180, 1], ['maskable-512', 512, 1.3]]) { await page.setViewportSize({ width: size, height: size }); await page.waitForTimeout(200); await page.evaluate(k => shoot(k), k); await page.waitForTimeout(250); await writeFile(new URL(`../icons/${name}.png`, import.meta.url), await page.screenshot()); }
+await done();

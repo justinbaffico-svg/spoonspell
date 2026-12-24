@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers static hosting. No server code, database or secrets.
+  "name": "spoonspell",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "spoonspell.baffico.me", "custom_domain": true }],
+  "assets": { "directory": "./dist" }
+}
