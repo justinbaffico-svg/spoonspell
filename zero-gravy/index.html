@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spoonspell: Zero Gravy</title>
+<meta name="description" content="The cook left the gravy on. Now the school is in orbit and down is a matter of opinion.">
+<link rel="canonical" href="https://zerogravy.baffico.me/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Spoonspell: Zero Gravy">
+<meta property="og:description" content="The cook left the gravy on. Now the school is in orbit and down is a matter of opinion. A free 3D adventure for computers.">
+<meta property="og:url" content="https://zerogravy.baffico.me/">
+<meta property="og:image" content="https://zerogravy.baffico.me/assets/social.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#140f2e">
+<link rel="icon" href="data:,">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./vendor/three.core.min.js">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="ui"></div>
+<div id="lost" class="plain" role="alert"><div><h2>The picture slipped off the plate</h2><p>Your graphics card needed a moment. The game is paused and will come back by itself.</p><p><button id="reload">Start the page again</button></p></div></div>
+<div id="nogl" class="plain" role="alert"><div><h2>No oven, no dinner</h2><p>Spoonspell: Zero Gravy needs WebGL 2, and this browser has it turned off or does not have it.</p><p>Try an up-to-date Chrome, Edge, Firefox or Safari, and check that hardware acceleration is switched on in its settings.</p></div></div>
+<noscript><div class="plain" style="display:grid"><div><h2>The kitchen is closed</h2><p>This game needs JavaScript. Please switch it on and load the page again.</p></div></div></noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

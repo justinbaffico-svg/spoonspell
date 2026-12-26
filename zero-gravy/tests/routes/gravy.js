@@ -1,0 +1,24 @@
+import { WORLD, SPUD, CORK, LUMP } from '/src/levels/gravy.js';
+import fight from '/tests/boss/biggravy.js';
+const off = (c, x, y, z) => [c.x + x, c.y + y, c.z + z];
+export default async B => {
+  const { G, V } = B, L = G.build, say = t => { B.note(t); window.at = t; }; for (const t of ['fork', 'pin', 'whisk']) if (!G.save.tools.includes(t)) G.save.tools.push(t); G.save.opts.cozy = !!window.easy;
+  const dish = (n, o = {}) => { const w = G.actors.filter(x => x.constructor.name === 'Washing').sort((x, y) => x.pos.distanceTo(new V(...L.dishes[n])) - y.pos.distanceTo(new V(...L.dishes[n])))[0]; if (!w || w.pos.distanceTo(new V(...L.dishes[n])) > 5) return; B.go(() => w.pos, { near: 2.2, until: () => w.dead, ...o }); for (let i = 0; i < 60 && !w.dead; i++) { B.b.dir = w.pos.clone().sub(G.p.pos); B.b.push = .1; B.b.zap = i % 16 < 3; B.step(); } B.clear(); if (!w.dead) B.fail('dish ' + n); };
+  B.step(300); say('approach'); dish(0); B.go([-29, 0, -181.5]); B.leap([-28.5, .5, -174]); B.leap([-32, 0, -165.5]); B.leap([-34, -.6, -157.5]); B.leap(off(WORLD, 0, 5.6, -2), { near: 7 }); dish(1, { max: 2500 }); B.whisk(off(WORLD, 0, 0, 6)); dish(2, { max: 2500 }); B.whisk(off(SPUD, 0, 0, 6.6));
+  say('corkscrew'); for (let i = 1; i < 7; i++) B.go(new V(0, .95, i * 7.2).applyAxisAngle(new V(0, 0, 1), i * .52).add(CORK), { near: 1.6, max: 700 }); B.whisk(new V(0, .95, 44).applyAxisAngle(new V(0, 0, 1), 3.12).add(CORK));
+  say('aft'); dish(3); const calm = r => { try { B.fight(r, null, 1500); } catch (e) { B.clear(); } }; calm(12); const mast = (z, top, side = 0) => { B.go([side, 6, z - 5], { near: 1.2 }); B.go([side * .3, 12, z - 1.6], { near: 1.4 }); B.go([side * .3, 25, z - 1.6], { near: 1.4 }); B.go([0, top, z], { near: 1.6, tall: 2 }); };
+  mast(-25, 35); dish(6); B.go([0, 14, -26.6], { near: 1.6 }); B.go([0, 9, -27.4], { near: 1.4 }); B.go([4, 6, -31], { near: 2 });
+  say('keel'); const on = (z, d) => { const p = L.shipOn(z, d); return p.pos.addScaledVector(p.up, .02); }; B.go([8, 6, -16], { near: 1.6 }); for (const [z, d] of [[-15, 100], [-15, 75], [-15, 45], [-15, 25]]) B.go(on(z, d), { near: 1.6 }); B.go([0, -14, -13], { near: 1.2 }); B.go([0, -14, -2], { near: 1.4 }); dish(7); for (const [z, d] of [[4, -30], [2, -55], [0, -80], [0, -105]]) B.go(on(z, d), { near: 1.6 });
+  B.go([-6, 6, 0], { near: 1.6 }); calm(14); dish(4); const bell = z => { const s = G.actors.filter(x => x.constructor.name === 'Switch').sort((x, y) => Math.abs(x.pos.z - z) + Math.abs(x.pos.y - 35) - Math.abs(y.pos.z - z) - Math.abs(y.pos.y - 35))[0]; for (let i = 0; i < 200 && !s.count; i++) { B.b.dir = s.pos.clone().sub(G.p.pos); B.b.push = .1; B.b.zap = i % 16 < 3; B.step(); } B.clear(); if (!s.count) B.fail('bell'); };
+  say('main mast'); mast(5, 34.6); bell(5);
+  say('lumps'); B.go([1.2, 24, 5], { near: 1.4 }); B.go([4, 23, 5], { near: 1 }); B.go([9.4, 23, 5], { near: .8 }); B.leap([LUMP.x - 4, LUMP.y, LUMP.z], { near: 4.5, glide: true }); B.ladle(1); B.whisk(off(LUMP, 0, 0, 5));
+  say('fore mast'); dish(5); calm(12); mast(25, 34.6); bell(25); B.go([0, 14, 23.4], { near: 1.6 }); B.go([0, 9, 22.4], { near: 1.4 }); B.go([5, 6, 19], { near: 2 });
+  say('ladle 2'); if (!G.had(2)) B.ladle(2);
+  say('hatch'); B.go([0, 6, 17.6], { near: 1.2 }); B.go([0, 6, 15], { near: .6, until: () => G.p.pos.y < -400 }); B.wait(() => G.p.pos.y < -400 && G.p.grounded, 300);
+  const H = L.below, floor = z => H.local(z, 0); const zz = () => G.p.pos.z - H.P.z, soft = f => { try { f(); } catch (e) { if (!/timed out|never ended/.test(e.message)) throw e; B.clear(); } };
+  B.go(floor(3), { near: 1.5 }); soft(() => B.fight(9, null, 1200));
+  for (let tries = 0; zz() < 41 && tries < 40; tries++) { const i = H.doors.findIndex(z => zz() < z + .8), z = H.doors[i], ready = () => H.room.steady && H.room.floor % 4 === H.wants[i] && H.room.left > 1.2; soft(() => B.go(floor(z - 1.6), { near: 1.2, max: 260 })); soft(() => B.wait(ready, 1700)); soft(() => B.go(floor(z + 3), { near: 1.2, max: 160 })); if (i > 0) soft(() => B.fight(5, null, 500)); }
+  B.wait(() => H.room.steady && H.room.left > 2); B.go(floor(57), { near: 1.6 }); B.go(floor(67), { near: .5, until: () => G.p.pos.y > -300 });
+  say('menu'); B.wait(() => G.p.grounded, 300); B.go([0, 9, 45], { near: 2, until: () => G.p.mode === 'hold' }); B.wait(() => G.p.mode === 'walk' && G.p.grounded, 1200); const M = L.menu; B.go([0, 14.2, 58], { near: 1.6 }); for (let s = 4; s < 138; s += 4) { if (G.actors.some(o => o.foe && !o.dead && o.pos.distanceTo(G.p.pos) < 7)) soft(() => B.fight(8, null, 700)); B.go(() => M.at(s, s > 28 && s < 34 ? 0 : 3 * Math.sin(s * .4) * 0 + (s > 110 ? 2 : 0), 0), { near: 2, max: 900 }); } B.whisk(M.at(139));
+  say('boss'); B.go([64, 34, 168], { near: 2, until: () => G.p.mode === 'hold' }); B.step(640); fight(B); B.step(30); B.ladle(0);
+};

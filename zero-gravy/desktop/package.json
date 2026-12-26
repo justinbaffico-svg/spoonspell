@@ -1,0 +1,18 @@
+{
+  "name": "spoonspell-zero-gravy-desktop",
+  "productName": "Spoonspell Zero Gravy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spoonspell: Zero Gravy desktop app",
+  "author": "Spoonspell",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "mac": "node pack.mjs mac",
+    "win": "node pack.mjs win"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2"
+  }
+}

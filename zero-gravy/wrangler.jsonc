@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers static hosting. No server code, database or secrets.
+  "name": "spoonspell-zero-gravy",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "zerogravy.baffico.me", "custom_domain": true }],
+  "assets": { "directory": "./dist/web" }
+}

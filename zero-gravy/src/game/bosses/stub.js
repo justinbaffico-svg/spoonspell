@@ -1,0 +1,2 @@
+import { Actor, stand } from '../actor.js'; import { piece } from '../models.js';
+export class StubBoss extends Actor { constructor(G, o) { super(G, { ...o, r: 2, foe: true }); this.o = o; this.hp = 3; this.root.add(piece('box', '#c8536b', 0, 2, 0, 4, 4, 4)); } wake() { this.awake = true; } update() { stand(this.root, this.pos, this.up, this.up.clone().set(this.up.y, this.up.z, this.up.x)); } hit(i) { if ((this.hp -= i.dmg) <= 0) { this.remove(); this.o.onDead?.(); } return true; } }

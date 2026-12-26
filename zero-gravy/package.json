@@ -1,0 +1,15 @@
+{
+  "name": "spoonspell-zero-gravy", "version": "1.0.0", "private": true, "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "preview": "node tools/build.mjs && node tools/serve.mjs --dist --open",
+    "test": "node tools/test.mjs",
+    "icon": "node tools/icon.mjs",
+    "app": "node tools/desktop.mjs run",
+    "app:mac": "node tools/desktop.mjs mac",
+    "app:win": "node tools/desktop.mjs win",
+    "deploy": "node tools/build.mjs && npx wrangler@4 deploy"
+  }
+}
