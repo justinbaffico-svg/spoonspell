@@ -15,6 +15,7 @@ export function unlock() {
   }
   if (ac.state !== 'running') ac.resume().catch(() => {});
 }
+export const silent = () => !ac || ac.state !== 'running';
 export function applyVol() { if (!ac) return; sfxBus.gain.value = vol.sfx ? .5 : 0; musicBus.gain.value = vol.music ? .2 : 0; }
 export function suspend(on) { if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); }
 

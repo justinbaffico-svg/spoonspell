@@ -11,7 +11,7 @@ export class Post {
     this.main = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
     this.a = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(4, 4, o)); this.b = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(4, 4, o));
     this.soft = new THREE.WebGLRenderTarget(4, 4, o); this.soft2 = new THREE.WebGLRenderTarget(4, 4, o);
-    this.bright = mk(`uniform sampler2D t; void main(){ vec3 c = min(texture2D(t, v).rgb, vec3(6.)); float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(.82, 1.5, l), 1.); }`, { t: T() });
+    this.bright = mk(`uniform sampler2D t; uniform vec2 d; vec3 g(vec2 o){ return min(texture2D(t, v + o * d).rgb, vec3(6.)); } void main(){ vec3 c = (g(vec2(1.)) + g(vec2(-1.)) + g(vec2(1., -1.)) + g(vec2(-1., 1.))) * .25; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(.82, 1.5, l), 1.); }`, { t: T(), d: V2() });
     this.copy = mk(`uniform sampler2D t; void main(){ gl_FragColor = vec4(min(texture2D(t, v).rgb, vec3(6.)), 1.); }`, { t: T() });
     this.blur = mk(`uniform sampler2D t; uniform vec2 d; void main(){ vec3 c = texture2D(t, v).rgb * .227;
       c += (texture2D(t, v + d * 1.385).rgb + texture2D(t, v - d * 1.385).rgb) * .316;
@@ -36,8 +36,9 @@ export class Post {
   }
   size(w, h) {
     this.main.setSize(w, h); this.out.uniforms.aspect.value = w / h;
-    [4, 8, 16].forEach((k, i) => { const x = Math.max(2, w / k | 0), y = Math.max(2, h / k | 0); this.a[i].setSize(x, y); this.b[i].setSize(x, y); });
-    this.soft.setSize(w / 3 | 0, h / 3 | 0); this.soft2.setSize(w / 3 | 0, h / 3 | 0);
+    const q = Math.max(1, Math.min(w, h) / 1100); this.bright.uniforms.d.value.set(q / w, q / h); // above 1100 lines the glow and blur keep their size on screen, at no extra cost
+    [4, 8, 16].forEach((k, i) => { const x = Math.max(2, w / k / q | 0), y = Math.max(2, h / k / q | 0); this.a[i].setSize(x, y); this.b[i].setSize(x, y); });
+    this.soft.setSize(w / 3 / q | 0, h / 3 / q | 0); this.soft2.setSize(w / 3 / q | 0, h / 3 / q | 0);
   }
   pass(m, src, dst) { m.uniforms.t.value = src; this.quad.material = m; this.r.setRenderTarget(dst); this.r.render(this.sc, this.cam); }
   gauss(a, b) { const d = this.blur.uniforms.d.value; d.set(1 / a.width, 0); this.pass(this.blur, a.texture, b); d.set(0, 1 / a.height); this.pass(this.blur, b.texture, a); }

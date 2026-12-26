@@ -1,4 +1,4 @@
 {
-  "name": "spoonspell", "version": "1.0.0", "private": true, "type": "module",
+  "name": "spoonspell", "version": "1.1.0", "private": true, "type": "module",
   "scripts": { "start": "node tools/serve.mjs", "phone": "node tools/serve.mjs --lan", "build": "node tools/build.mjs", "preview": "node tools/build.mjs && node tools/serve.mjs --dist", "test": "node tests/regress.mjs && node tests/run.mjs && node tests/web.mjs", "deploy": "node tools/build.mjs && npx wrangler@4 deploy" }
 }

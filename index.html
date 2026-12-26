@@ -23,7 +23,7 @@
 
 <div id="hud">
   <div class="tl"><div id="hearts" role="img"></div><div id="spoons" aria-label="Golden spoons"></div></div>
-  <div class="tr"><span id="clock"></span><span class="score"><i></i><b id="score">0</b><em id="mult"></em></span><button id="pauseBtn" aria-label="Pause"><i></i></button></div>
+  <div class="tr"><span id="clock"></span><span class="score"><i></i><b id="score">0</b><em id="mult"></em></span><button id="fsBtn" aria-label="Full screen" title="Full screen (F)"><i></i></button><button id="pauseBtn" aria-label="Pause"><i></i></button></div>
   <div id="boss">The Big Untidy<b></b></div>
   <div id="say" role="status"><i></i><p></p></div>
   <div id="prompt"></div>
@@ -39,7 +39,7 @@
   <h1 class="sr">Spoonspell</h1>
   <p class="tag">The wands never arrived. You have a spoon.</p>
   <div class="row"><button class="go big" id="play">Play</button></div>
-  <div class="row"><button id="toCloset">Heroes &amp; hats</button><button id="toOpt">Options</button><button id="install" hidden>Add to Home Screen</button></div>
+  <div class="row"><button id="toCloset">Heroes &amp; hats</button><button id="toOpt">Options</button><button id="fsMenu">Full screen</button><button id="install" hidden>Add to Home Screen</button></div>
 </main>
 
 <section id="levels" class="screen sheet"><div class="panel wide"><header><h2>Where to, tidier?</h2><button class="back">Back</button></header><div id="cards"></div></div></section>
@@ -48,10 +48,13 @@
   <button class="opt" role="switch" data-opt="music"><span>Music</span><i></i></button>
   <button class="opt" role="switch" data-opt="sfx"><span>Sound effects</span><i></i></button>
   <button class="opt" role="switch" data-opt="cozy"><span>Cozy mode<small>Bumps never cost a biscuit</small></span><i></i></button>
-  <button class="opt" role="switch" data-opt="calm"><span>Steady camera<small>Turns off screen shake</small></span><i></i></button></div></section>
+  <button class="opt" role="switch" data-opt="calm"><span>Steady camera<small>Turns off screen shake</small></span><i></i></button>
+  <button class="opt padOnly" role="switch" data-opt="rumble"><span>Rumble<small>On controllers that support it</small></span><i></i></button></div></section>
 <section id="pause" class="screen sheet"><div class="panel slim"><h2>Paused</h2><button class="go" id="resume">Keep playing</button><button id="restart">Restart level</button><button id="pOpt">Options</button><button class="home">Quit to title</button></div></section>
 <section id="end" class="screen sheet"><div class="panel slim"><h2 id="endT"></h2><p id="endS"></p><ul id="medals"></ul><button class="go" id="next">Next level</button><button id="again">Play again</button><button class="home">Title screen</button></div></section>
 <section id="howto" class="screen sheet"><div class="panel slim"><h2>Add to Home Screen</h2><ol><li>Tap the <b>Share</b> button in your browser.</li><li>Scroll down and choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. It opens full screen and works offline.</li></ol><button class="back go">Got it</button></div></section>
+<div id="hint" aria-hidden="true"></div>
+<p id="tip" role="status"></p>
 <p class="fallback">Spoonspell needs WebGL 2, which this browser has turned off or does not support. Try an up-to-date Safari, Chrome or Firefox.</p>
 <noscript><p class="fallback" style="display:grid">Spoonspell needs JavaScript to run.</p></noscript>
 <script type="module" src="./src/main.js"></script>

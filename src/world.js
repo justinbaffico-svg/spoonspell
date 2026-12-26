@@ -172,10 +172,29 @@ export class World {
     const eye = new THREE.Mesh(GEO.cyl, matFor('cyl', true).clone()); eye.material.color.set('#ff7a4d'); eye.scale.set(1, .56, 1); eye.rotation.z = Math.PI / 2; eye.position.y = -6.2; g.add(rod, bob, eye); g.position.set(x, y + 7.2, z); this.root.add(g); this.batch.add('box', '#6e4136', x, y + 7.4, z, .8, .6, 1.4); this.pendulums.push({ g, x, y: y + 7.2, z, phase, period, bx: x, by: y + 1, bz: z });
   }
   checkpoint(x, z) { const y = this.ground(x, z, 99); this.batch.add('cyl', '#5b3a86', x, y + .1, z, 1.7, .2, 1.7); this.batch.add('box', '#7c4a3a', x, y + .9, z - .7, .16, 1.6, .16); const f = this.pool.add('box', '#8d7fa8').at(x + .5, y + 1.4, z - .7).size(.9, .55, .08).put(); this.checks.push({ x, y, z, f, on: false }); }
+  // Bits of the school that floated off: they fill the void past the ends of a level and behind its gaps.
+  isle(x, y, z, s) {
+    const { T, r, batch: B } = this, R = 2.2 * s; for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) { const d = Math.hypot(i / 3.4, j / 2.4); if (d > 1.02) continue; const h = (1.15 - d) * 3.4 * s * (.7 + r() * .5); B.add('box', (i + j) % 2 ? T.a : T.b, x + i * R, y - .4 * s, z + j * R, R, .8 * s, R); B.add('box', r() < .5 ? T.edge : T.under, x + i * R, y - .8 * s - h / 2, z + j * R, R * .92, h, R * .92); }
+    const k = r(); if (k < .5) this.tower(x + (r() - .5) * 3 * s, z - R, y, Math.round((4 + r() * 4) * s), 3.4 * s); else if (k < .75) { this.bricks(x - 2 * R, x + 2 * R, z - R, y, 4, { crumble: true }); this.window(x, y + 2.2, z - R + .55); }
+    for (let i = 0; i < 2; i++) this.tree(x + (i ? 1 : -1) * R * (1 + r()), y, z + R * r(), 1.1 * s);
+  }
+  outskirts(title) {
+    const B = this.batch, add = B.add, mist = new THREE.Color(this.T.fog[0]), c = new THREE.Color(); // hazy, so nobody mistakes them for somewhere to jump to
+    B.add = (shape, color, ...a) => add.call(B, shape, c.set(color).lerp(mist, title ? .3 : a[7] ? .35 : .62).getStyle(), ...a);
+    this.scatter(title); delete B.add;
+  }
+  scatter(title) {
+    const { r } = this, walls = [...this.solids].filter(s => s.y1 - s.y0 === 16).map(s => [s.x0, s.x1]), x0 = Math.min(...[...this.solids].map(s => s.x0)), x1 = this.length, high = x => { for (let d = 0; d < 40; d += 2) for (const u of [x - d, x + d]) { const h = this.ground(u, 0, 99); if (h > -50) return h; } return 0; };
+    if (title) { for (const [x, y, z, s] of [[-37, 1, -12, 1.2], [38, -1, -9, 1.3], [-60, 6, -24, 1.5], [61, 8, -26, 1.5], [-50, -7, 0, 1], [53, -8, 2, 1], [-84, 2, -30, 1.7], [86, 0, -32, 1.7]]) this.isle(x, y, z, s); return; }
+    for (let x = x0 - 17, i = 0; x > x0 - 52; x -= 13, i++) this.isle(x, high(x) - 10 - (i % 2) * 4 - r() * 2, -9 - (i % 2) * 17 - r() * 5, 1 + r() * .3);
+    for (let x = x1 + 18, i = 0; x < x1 + 53; x += 13, i++) this.isle(x, high(x) - 10 - (i % 2) * 4 - r() * 2, -9 - (i % 2) * 17 - r() * 5, 1 + r() * .3);
+    for (let x = x0 + 6; x < x1 - 6; x += 9) if (!walls.some(w => x > w[0] - 2 && x < w[1] + 2)) this.isle(x, high(x) - 13 - r() * 4, -26 - r() * 9, 1.1 + r() * .4);
+  }
   // ---- finish ------------------------------------------------------------
-  bake() {
-    const { T, r, batch: B } = this; for (let i = 0; i < this.length / 3.2; i++) { const x = r() * (this.length + 40) - 20, z = r() * 34 - 20, s = 4 + r() * 6; B.add('ball', T.cloud, x, -9 - r() * 5, z, s * 1.7, s * .7, s); }
-    B.build(this.root);
+  bake(title = false) {
+    const { T, r, batch: B } = this; for (let i = 0; i < this.length / 3.2; i++) { const x = r() * (this.length + 40) - 20, z = r() * 34 - 20, s = 4 + r() * 6, y = -9 - r() * 5; if (title || (x > -6 && x < this.length + 6)) B.add('ball', T.cloud, x, y, z, s * 1.7, s * .7, s); }
+    for (const e of [-1, 1]) for (let i = 0; i < 12; i++) { const s = 5 + r() * 7; B.add('ball', T.cloud, (e < 0 ? -20 : this.length + 20) + e * r() * 46, -20 - r() * 7, r() * 50 - 40, s * 1.8, s * .7, s); }
+    this.outskirts(title); B.build(this.root);
     const quad = new THREE.PlaneGeometry(1, 1), O = new THREE.Object3D();
     if (this.glass) { const m = new THREE.InstancedMesh(quad, new THREE.MeshBasicMaterial({ color: '#a6f5dc', transparent: true, opacity: .16, depthWrite: false }), this.glass.length); this.glass.forEach((g, i) => { O.position.set(g[0], g[1], g[2]); O.rotation.set(0, 0, 0); O.scale.set(g[3], g[4], 1); O.updateMatrix(); m.setMatrixAt(i, O.matrix); }); this.root.add(m); }
     if (this.shafts) { // moonlit window light spilling into the room
@@ -196,7 +215,7 @@ export class World {
       if (p.y < d.g + half && d.vy < 0 && p.y > d.g - 1) { p.y = d.g + half; d.vy *= -.42; d.vx *= .6; d.vz *= .6; d.wx *= .5; d.wz *= .5; } if (d.t < 0) { p.free(); this.debris.splice(i, 1); } else p.put(Math.min(1, d.t * 3.5));
     }
     for (const g of this.gates) if (g.open && g.t < 1) { g.t = Math.min(1, g.t + dt * 1.4); for (const p of g.parts) { p.oy ??= p.y; p.y = p.oy - g.t * g.t * 3.6; p.put(); if (g.t >= 1) p.free(); } }
-    for (const q of this.piles) if (!q.built && q.on && Math.abs(q.x - this.focusX) < 26) this.posePile(q, t);
+    for (const q of this.piles) if (!q.built && q.on && Math.abs(q.x - this.focusX) < 36) this.posePile(q, t);
   }
   dispose() { freeShapes(this.root); this.batch.dispose(); this.pool.dispose(); this.root.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); this.root.removeFromParent(); }
 }

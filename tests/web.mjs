@@ -12,4 +12,17 @@ for (const engine of ['chromium', 'webkit']) {
   if (engine === 'chromium') { await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(() => caches.keys().then(k => k.length > 0)); t.srv.kill(); await t.ctx.setOffline(true); await page.reload(); await page.waitForFunction(() => window.__spoon, null, { timeout: 8000 }).catch(() => {}); ok('plays offline after first visit', await page.evaluate(() => !!window.__spoon)); }
   ok(engine + ' no page errors', !t.errors.length, t.errors.join('\n')); await t.done();
 }
+// Big screens: HUD size, safe area, pixel cap and menu layout.
+for (const engine of ['chromium', 'webkit']) for (const [w, h, scale] of [[1366, 768, 1], [1920, 1080, 1], [2560, 1440, 1], [3840, 2160, 1], [1920, 1080, 2], [3840, 2160, 2], [3440, 1440, 1], [5120, 1440, 1]]) {
+  if (engine === 'webkit' && ![1366, 3840, 5120].includes(w)) continue; const t = await launch({ width: w, height: h, scale, dist: true, engine }), { page } = t, name = `${engine} ${w}x${h}@${scale}`;
+  const r = await page.evaluate(async () => {
+    const { G, play, home } = __spoon, nap = t => new Promise(r => setTimeout(r, t)), $ = s => document.querySelector(s), bad = [], box = e => e.getBoundingClientRect();
+    const inside = s => { for (const e of document.querySelectorAll(s)) { const b = box(e); if (b.width && (b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1)) bad.push(s + ' off screen'); } };
+    G.auto = false; for (const [open, id] of [['#play', 'levels'], ['#toCloset', 'closet'], ['#toOpt', 'options']]) { inside('#menu button'); $(open).click(); await nap(30); inside(`#${id} .panel`); const p = $(`#${id} .panel`); if (p.scrollHeight > p.clientHeight + 1) bad.push(id + ' scrolls'); $(`#${id} header button`).click(); }
+    play('yard'); await nap(200); inside('#hearts, .tr, #say, #keys'); const k = box($('#keys')).height, c = G.r.domElement, o = { rem: parseFloat(getComputedStyle(document.documentElement).fontSize), hud: box($('#pauseBtn')).right - box($('#hearts')).left, px: c.width * c.height, ratio: c.width / c.height / (innerWidth / innerHeight), oneLine: k < 2.6 * parseFloat(getComputedStyle($('#keys')).fontSize), scroll: document.documentElement.scrollWidth <= innerWidth };
+    G.camera(1); const v = G.cam.position.clone().set(G.p.x, G.p.y, G.p.z).project(G.cam).y, u = G.cam.position.clone().set(G.p.x, G.p.y + 1.5, G.p.z).project(G.cam).y; o.hero = (u - v) / 2; $('#pauseBtn').click(); await nap(30); inside('#pause .panel'); home(); return { ...o, bad };
+  });
+  const want = Math.max(16, Math.min(.0186 * h, .0125 * w, 41.6)); ok(`${name} HUD scales and fits`, Math.abs(r.rem - want) < .1 && !r.bad.length && r.oneLine && r.scroll && r.hud <= h * 1.91, JSON.stringify(r));
+  ok(`${name} pixels capped, hero stays big`, r.px <= 5.25e6 && Math.abs(r.ratio - 1) < .01 && r.hero > .075, `${(r.px / 1e6).toFixed(2)} MP, hero ${(r.hero * 100).toFixed(1)}% of height`); ok(`${name} no page errors`, !t.errors.length, t.errors.join('\n')); await t.done();
+}
 process.exitCode = bad ? 1 : 0;
