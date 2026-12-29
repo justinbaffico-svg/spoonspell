@@ -21,6 +21,7 @@ export function unlockAudio() {
   if (!G) { const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return; try { G = makeGraph(new AC({ latencyHint: 'interactive' })); } catch { return; } G.space(space, .01); applyVol(); for (const l of loops) l.begin(); if (wish) begin(wish); setInterval(tick, 60); }
   settle();
 }
+export const sounding = () => G?.ctx.state === 'running';
 function settle() { if (!G) return; const c = G.ctx, off = quiet(); if (off && c.state === 'running') c.suspend().catch(() => {}); else if (!off && c.state !== 'running') c.resume().catch(() => {}); }
 export function applyVol() { if (!G) return; const t = G.ctx.currentTime; G.sfx.gain.setTargetAtTime(LOUD.sfx * curve(vol.sfx), t, .03); G.voice.gain.setTargetAtTime(1.15 * curve(vol.voice), t, .03); G.music.gain.setTargetAtTime(LOUD.music * curve(vol.music), t, .03); }
 // Everything stops dead while the game is paused, and picks up on the same note.

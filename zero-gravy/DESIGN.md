@@ -1,6 +1,6 @@
 # Spoonspell: Zero Gravy. Design and engineering contract
 
-A full-size 3D platform adventure for computers (browser and desktop app), played with keyboard + mouse, keyboard + trackpad, or a plugged-in PlayStation 5 controller. A separate game from Spoonspell (the lite one in the parent folder), sharing its world and cast.
+A full-size 3D platform adventure for computers and phones (browser and desktop app), played with keyboard + mouse, keyboard + trackpad, two thumbs, or a PlayStation 5 controller. A separate game from Spoonspell (the lite one in the parent folder), sharing its world and cast.
 
 ## Premise and tone
 The cook of Clatterby Academy left the gravy on. It thickened until it developed its own gravity ("gravy-ty"), folded the school up like a napkin and put it in orbit. Down is now a matter of opinion. Collect the golden **Ladles** to bail out the gravy and unfold the school.
@@ -75,3 +75,10 @@ jump hop land dash slam slamStart bounce zap mega zapHit whack swish charged pop
 | Desktop | desktop/*, tools/*, package.json, README.md |
 | Levels | levels/<id>.js, tests/routes/<id>.js, and any helper the level needs in levels/kit/ |
 | Core (lead) | engine/sdf.js, space.js, game/game.js, actor.js, builder.js, levels/index.js |
+
+## Phones, codes and carrying on (1.1)
+- One game, one address. `HAND` (engine/input.js) is true when the main pointer is a finger; `input.device` is `'keys' | 'touch' | 'ps' | 'xbox'` and follows whatever was used last. Use `onPad()` for "is a controller in use". Never treat "not keys" as "controller".
+- Thumbs: engine/touch.js. Anything with `data-act="jump"` is a button. Sizes are in points, not rem. The computer version must not change when phone styles do: keep them behind `.touch` or `(pointer: coarse)`.
+- Phone graphics: the same tiers with smaller caps (engine/render.js, `HAND`). On auto a phone stops at the middle tier.
+- Tray codes: ui/code.js. The lists there are part of the format: a new hero, hat or level goes at the **end** of its list, and tests/code.test.mjs fails until it does.
+- Checkpoints: `resume` in levels/index.js. Only add it to a level after `node tests/resume.mjs <level>` passes.

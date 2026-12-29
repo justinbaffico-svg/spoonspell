@@ -6,7 +6,7 @@ A 3D smash, battle and build adventure for phones and desktop browsers. Clatterb
 
 ![Spoonspell title screen](docs/title.jpg)
 
-> **There is now a full-size computer game too.** [Spoonspell: Zero Gravy](zero-gravy/) puts the same school in orbit: eight levels, three bosses, and gravity you cannot trust. Play it at https://zerogravy.baffico.me or [download the desktop app](https://github.com/justinbaffico-svg/spoonspell/releases).
+> **There is now a full-size game too, for computers and phones.** [Spoonspell: Zero Gravy](zero-gravy/) puts the same school in orbit: eight levels, three bosses, and gravity you cannot trust. Play it at https://zerogravy.baffico.me or [download the desktop app](https://github.com/justinbaffico-svg/spoonspell/releases).
 >
 > [![Zero Gravy: a street folding overhead](zero-gravy/docs/folding-quad.jpg)](zero-gravy/)
 

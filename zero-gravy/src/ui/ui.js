@@ -5,7 +5,7 @@ import { sayVoice, readyVoice, hushVoice } from '../engine/voice.js';
 import { input, keysFor } from '../engine/input.js';
 import { TOOLS } from '../game/tools.js';
 import { HEROES } from '../game/models.js';
-import { fill, glyph, esc } from './glyphs.js';
+import { fill, glyph, esc, thumbMark } from './glyphs.js';
 import { lettering } from './letters.js';
 import { biscuit, button, ladle as ladleArt, TOOL_ART, face } from './icons.js';
 
@@ -20,8 +20,9 @@ const ORDER = ['spatula', 'fork', 'pin', 'whisk'], IDLE = 6;
 // Which utensil is in hand, wherever the hero keeps it.
 export const inHand = G => { const t = G.p?.tools || {}, own = G.save.tools, n = [t.now, t.current, t.sel, t.tool, G.save.tool].find(x => typeof x === 'string' && own.includes(x)); return n || own[0] || null; };
 
+const press = (a, cls = '') => `<button tabindex="-1" class="b ${cls || a}" data-act="${a}" aria-label="${a}">${thumbMark(a)}</button>`;
 const HTML = `
-<div id="hud"><div id="edge"></div><div class="safe">
+<div id="hud"><div id="edge"></div><div id="touch"><div class="ring"><i></i></div>${press('jump')}${press('zap')}${press('dash')}${press('use')}${press('aim')}${press('pause')}</div><div class="safe">
   <div id="status"><div id="health" role="img"></div><div id="ladles" role="img"></div></div>
   <div id="purse">${button}<b>0</b><em></em></div>
   <div id="boss"><span></span><div class="bar"><i class="ghost"></i><i class="fill"></i><u></u><u></u></div></div>
@@ -46,7 +47,7 @@ export class UI {
 
   // ---- called by the game ----
   start(G) {
-    this.G = G; const L = G.level, s = this.save; this.clear(); this.last = {}; this.root.querySelectorAll('.on').forEach(e => { if (e.id !== 'hud') e.classList.remove('on'); }); this.visible(true); s.seen ||= []; if (!L.hidden && !s.seen.includes(L.id)) s.seen.push(L.id); if (!L.hidden) s.last = L.id;
+    this.G = G; const L = G.level, s = this.save; this.clear(); this.last = {}; this.root.querySelectorAll('.on').forEach(e => { if (e.id !== 'hud') e.classList.remove('on'); }); this.visible(true); s.seen ||= []; if (!L.hidden && !s.seen.includes(L.id)) s.seen.push(L.id); if (!L.hidden) { s.last = L.id; s.check = 0; }
     this.hp = null; this.hearts(G.p); this.pips(); this.last.count = G.buttons; this.$('#purse b').textContent = G.buttons; this.showTool(G, true); this.titleCard(L); this.store(); this.app?.entered(L);
   }
   hearts(p) {
@@ -65,7 +66,7 @@ export class UI {
     this.run.got.push(i); if (fresh) this.run.fresh++; this.pips(i); this.wake(); const L = G.level, name = L.ladles[i] || 'Golden Ladle', all = this.save.levels[L.id]?.filter(Boolean).length || 1;
     this.cheer(`<div class="rays"></div><div class="prize big">${ladleArt(true)}</div>${lettering(fresh ? 'Golden Ladle!' : 'Old Friend', { pipe: true })}<h3>${esc(name)}</h3><p class="pips">${L.ladles.map((_, k) => ladleArt(!!this.save.levels[L.id]?.[k])).join('')}<span>${fresh ? `${all} of ${L.ladles.length} in this level` : 'You had this one already. It is pleased to see you.'}</span></p>`, 'ladle-won', i === 0 ? 2.6 : 4.2);
   }
-  won(G) { this.flip('#cheer', 'on', false); this.app?.won(G, this.run); }
+  won(G) { this.save.check = 0; this.flip('#cheer', 'on', false); this.app?.won(G, this.run); }
   boss(name, k = 1) { if (name === null || k === null || name === undefined) { this.flip('#boss', 'on', false); return; } if (this.last.bossName !== name) { this.last.bossName = name; this.$('#boss span').textContent = name; } if (!this.last['#boss.on']) { this.cards = 0; this.flip('#card', 'on', false); } this.flip('#boss', 'on', true); this.$('#boss').style.setProperty('--k', Math.max(0, Math.min(1, k))); this.$('#boss .bar').setAttribute('aria-label', Math.round(k * 100) + '%'); }
   store() { this.keeper?.store(); }
   gift(tool) {
@@ -84,7 +85,7 @@ export class UI {
   cheer(html, cls, secs) { const e = this.$('#cheer'); e.className = cls; e.innerHTML = html; this.refill(e); void e.offsetWidth; this.last['#cheer.on'] = false; this.flip('#cheer', 'on', true); this.cheerT = secs; this.flip('#card', 'on', false); this.cards = 0; }
   timers(dt) { const run = (k, sel, cls = 'on') => { if (this[k] > 0 && (this[k] -= dt) <= 0) this.flip(sel, cls, false); }; run('cards', '#card'); run('cheerT', '#cheer'); run('gainT', '#purse', 'gain'); run('toolT', '#tool', 'fresh'); if (this.hurtT > 0 && (this.hurtT -= dt) <= 0) { this.flip('#edge', 'ouch', false); this.flip('#status', 'ouch', false); } }
   // The question the world is asking, such as "{use} Whisk away".
-  asks(G) { const t = G.wanted || ''; if (t) { this.put('#prompt', this.html(t)); this.wake(); } this.flip('#prompt', 'on', !!t); }
+  asks(G) { const t = G.wanted || ''; if (t) { if (this.put('#prompt', this.html(t))) this.$('#prompt').dataset.act = /\{(use|zap|tool|next|jump|dash)\}/.exec(t)?.[1] || ''; this.wake(); } this.flip('#prompt', 'on', !!t); this.flip('#touch', 'ask', t.includes('{use}')); }
   html(t) { const k = input.device + input.pointer + (input.recent.zap || '') + (input.recent.tool || '') + '|' + t; if (!this.memo || this.memo.size > 80) this.memo = new Map(); if (!this.memo.has(k)) this.memo.set(k, fill(t)); return this.memo.get(k); }
   refill(e) { e.querySelectorAll('[data-fill]').forEach(x => { x.innerHTML = fill(x.dataset.fill); }); }
   // Prompts, speech and cards change their symbols the moment another device is picked up.
@@ -103,8 +104,8 @@ export class UI {
   // ---- utensils ----
   showTool(G, force) {
     const own = ORDER.filter(t => this.save.tools.includes(t)), now = inHand(G); if (!own.length || !now) { this.flip('#tool', 'on', false); return; } const key = now + own.length + input.device + input.pointer + (input.recent.tool || ''); if (!force && this.last.toolKey === key) return; const changed = this.last.toolNow && this.last.toolNow !== now; this.last.toolKey = key; this.last.toolNow = now;
-    const i = own.indexOf(now), side = d => (own.length > (d < 0 ? 2 : 1) ? `<button tabindex="-1" class="side ${d < 0 ? 'before' : 'after'}">${TOOL_ART[own[(i + d + own.length) % own.length]]}${glyph(d < 0 ? 'prev' : 'next')}</button>` : '');
-    this.$('#tool').innerHTML = `${side(-1)}<div class="main">${TOOL_ART[now]}${glyph('tool')}</div>${side(1)}<span class="name">${esc(TOOL_TEXT[now]?.[0] || now)}</span>`; this.flip('#tool', 'on', true); if (changed) { this.wake(); this.flip('#tool', 'fresh', false); void this.$('#tool').offsetWidth; this.flip('#tool', 'fresh', true); this.toolT = 1.6; }
+    const i = own.indexOf(now), thumbs = input.device === 'touch', side = d => (own.length > (d < 0 ? 2 : 1) && !(thumbs && d < 0) ? `<button tabindex="-1" data-act="${d < 0 ? 'prev' : 'next'}" class="side ${d < 0 ? 'before' : 'after'}">${TOOL_ART[own[(i + d + own.length) % own.length]]}${thumbs ? '' : glyph(d < 0 ? 'prev' : 'next')}</button>` : '');
+    this.$('#tool').innerHTML = `${side(-1)}<div class="main" data-act="tool">${TOOL_ART[now]}${thumbs ? '' : glyph('tool')}</div>${side(1)}<span class="name">${esc(TOOL_TEXT[now]?.[0] || now)}</span>`; this.flip('#tool', 'on', true); if (changed) { this.wake(); this.flip('#tool', 'fresh', false); void this.$('#tool').offsetWidth; this.flip('#tool', 'fresh', true); this.toolT = 1.6; }
   }
   // High-contrast target marks that differ by shape, not colour: a diamond for creatures, a ring for things.
   aimMark(G) {

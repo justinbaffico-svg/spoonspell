@@ -6,7 +6,41 @@
 
 The cook of Clatterby Academy left the gravy on. It grew its own gravity, folded the school up like a napkin and put it in orbit. Collect the golden Ladles to bail out the gravy and unfold the school.
 
-A 3D platform adventure for computers: run around tiny planets, walk up walls, and take instructions from a goose. Play it in a web browser or as a desktop app, with a keyboard and mouse, a keyboard and trackpad, or a PlayStation 5 controller. Everything is original and made in code. No accounts, no tracking.
+A 3D platform adventure for computers, phones and tablets: run around tiny planets, walk up walls, and take instructions from a goose. Play it in a web browser, from your phone's Home Screen or as a desktop app, with a keyboard and mouse, a keyboard and trackpad, two thumbs, or a PlayStation 5 controller. Everything is original and made in code. No accounts, no tracking.
+
+## Play on a phone or tablet
+
+![Two phones, one sideways and one upright, with the thumb buttons](docs/phone.jpg)
+
+Open https://zerogravy.baffico.me on the phone. It is the same address and the same game: it notices the touch screen, puts the buttons under your thumbs and picks lighter graphics. It works upright or sideways. Sideways shows more.
+
+**For the whole screen on an iPhone:** open the page in Safari, tap **Share**, then **Add to Home Screen**, and play from the new icon. After the first visit it also works without the internet. The tray you were playing goes along.
+
+| Thumbs | What it does |
+| --- | --- |
+| Left thumb, anywhere on the left | A stick appears under it. Push to move |
+| Right thumb, sliding on the right | Look around. Double tap there puts the camera behind you |
+| Arrow up | Jump. Again in the air to hop, hold to glide |
+| Spark | Zap. Hold for a big zap, and slide while holding to turn |
+| Chevrons | Dash, or slam in the air |
+| The plate with a utensil on it | Use it. The small plate beside it swaps utensils |
+| Speech bubble (only when needed) | Talk, tidy, launch. Tapping the question does the same |
+
+Options, then Camera has thumb speed, button size and a left-handed layout. If a phone is on silent, so is the game.
+
+**With a PlayStation 5 controller:** hold **Create** and **PS** until the light flashes, choose the controller in **Settings → Bluetooth**, return to the game and press any button. The on-screen buttons step aside. Tap the screen once if there is no sound.
+
+## Carry on somewhere else
+
+Games are saved as lunch trays, on the device you play on. To move one: **Trays → Move**. That shows
+
+- a **QR code** to point a phone's camera at,
+- a **link** to send to yourself, and
+- a **24-letter code** to type on the other device under **Trays → Enter a code**.
+
+It works between browsers, phones and the desktop app, with no account and no server, because the code *is* the save. Best times travel with the link and the QR code but not with the short code. It is a copy: playing on afterwards does not change it.
+
+**Continue** returns to the last checkpoint flag in Breakfast in Orbit, The Spin Cycle, The Upside-Down Pantry and The Cutlery Drawer. The other levels rearrange themselves as you play, so they begin again at the start. Ladles you have taken always stay taken.
 
 ## Before you start
 
@@ -112,7 +146,8 @@ The on-screen hints change to match whatever you used last.
 | Controller buttons are doubled or wrong on Windows | If it came through Steam, close Steam or turn off its PlayStation controller support. |
 | No sound | Click the game once (browser only). Check the computer's volume and output device. |
 | Mouse does not turn the camera | Click the game once. If the browser refuses, hold a button and drag. |
-| Choppy | Close other tabs and apps, and plug a laptop into power. |
+| Choppy | Close other tabs and apps, and plug a laptop into power. On a phone, turn off Low Power Mode, which halves the picture rate, or set Options → Quality to Low. |
+| Home Screen game does not have my tray | It keeps its own saves, apart from Safari's. Use Trays → Move in Safari, then Trays → Enter a code in the Home Screen game. |
 | Old version after updating | In the browser, close every tab of the game and open it again. |
 
 ## Check that everything works
@@ -121,7 +156,7 @@ The on-screen hints change to match whatever you used last.
 npm test
 ```
 
-Runs the shape and movement checks, then a robot plays the levels in Chrome. It needs Playwright (a browser robot). If it is not found, set `PLAYWRIGHT_CORE` to the folder where `playwright-core` is installed.
+Runs the shape and movement checks, then a robot plays the levels in Chrome. `node tests/resume.mjs` checks every checkpoint that can be returned to, and `node tests/phone.mjs <folder>` takes pictures of every screen on a phone. It needs Playwright (a browser robot). If it is not found, set `PLAYWRIGHT_CORE` to the folder where `playwright-core` is installed.
 
 To check a built desktop app without playing it (it loads the game, saves a picture and quits):
 
@@ -138,7 +173,6 @@ Nothing publishes by itself; you run each step.
 3. When you want it online, run `npx wrangler@4 login` once (a free Cloudflare account), then `npm run deploy`. It publishes to https://zerogravy.baffico.me.
 4. The address is set in `wrangler.jsonc`. To undo a release, run `npx wrangler@4 rollback`.
 
-To undo a release: `npx wrangler@4 rollback`.
 
 ## The goose's voice
 

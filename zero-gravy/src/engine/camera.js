@@ -82,7 +82,7 @@ export class Rig {
   // Shake, scripted shots and lens.
   show(dt, p, z, speed) {
     const cam = this.cam; this.trauma = Math.max(0, this.trauma - dt * 1.6); const s = this.trauma ** 2 * .35, n = f => Math.sin(this.time * f) * s; cam.position.copy(this.pos).addScaledVector(side, n(67)).addScaledVector(this.up, n(83)); m.lookAt(cam.position, b.copy(cam.position).add(look), this.up); cam.quaternion.setFromRotationMatrix(m); if (s) cam.quaternion.multiply(q.setFromAxisAngle(Z, n(59) * .12));
-    let fov = z.fov ?? (55 + (this.calm ? 0 : Math.min(13, Math.max(0, speed - 9) * .9)) - this.aim * 10); if (this.shot) fov = this.playShot(dt, fov); this.fov += (fov - this.fov) * ease(5, dt); const asp = cam.aspect, wide = asp > 2 ? 1 - Math.min(.2, (asp - 2) * .12) : asp < 1.4 ? 1.15 : 1; cam.fov = this.fov * wide * this.fovK; cam.updateProjectionMatrix();
+    let fov = z.fov ?? (55 + (this.calm ? 0 : Math.min(13, Math.max(0, speed - 9) * .9)) - this.aim * 10); if (this.shot) fov = this.playShot(dt, fov); this.fov += (fov - this.fov) * ease(5, dt); const asp = cam.aspect, wide = asp > 2 ? 1 - Math.min(.2, (asp - 2) * .12) : asp < .8 ? 1.36 : asp < 1.4 ? 1.15 : 1; cam.fov = this.fov * wide * this.fovK; cam.updateProjectionMatrix();
     peep.eye.value.copy(cam.position); p.heart(peep.hero.value); peep.up.value.copy(p.up); peep.size.value = this.shot || p.mode === 'fly' ? 0 : this.through ? 2.3 : .95;
   }
   playShot(dt, fov) {

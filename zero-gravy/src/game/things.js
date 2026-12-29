@@ -154,7 +154,7 @@ export class Checkpoint extends Fixture {
   }
   touch(p) {
     if (this.done) return; const G = this.G; for (const o of G.actors) if (o instanceof Checkpoint && o.done) o.dim(); this.done = true; this.lit.visible = true; this.off.visible = false; this.cloth.material.color.set('#ffffff'); this.cloth.material.emissiveIntensity = .35;
-    p.setCheck(this.beside(p, V()), p.fwd, this.on?.dynamic ? this.on : null, this.up); p.heal(1); G.emit('check', this.pos); G.fx.burst(a.copy(this.pos).addScaledVector(this.up, 2.6), { n: 34, speed: 6 }); for (let i = 0; i < 20; i++) G.fx.ring(this.pos, this.up, i / 20, 5, '#ffcf5a');
+    p.setCheck(this.beside(p, V()), p.fwd, this.on?.dynamic ? this.on : null, this.up); p.heal(1); G.reached(this); G.emit('check', this.pos); G.fx.burst(a.copy(this.pos).addScaledVector(this.up, 2.6), { n: 34, speed: 6 }); for (let i = 0; i < 20; i++) G.fx.ring(this.pos, this.up, i / 20, 5, '#ffcf5a');
   }
   // Where the hero comes back: a step past the pole the way they were going, or to some other side if that would be over a drop or in a wall.
   beside(p, out) {

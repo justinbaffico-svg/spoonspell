@@ -13,6 +13,7 @@
 //   reflect: 1                    strength of reflections
 //   grade: { ... }                see post.js
 import * as THREE from '../../vendor/three.module.min.js';
+import { HAND } from './input.js';
 import { rim, clock, lit } from './materials.js';
 import { Post } from './post.js';
 import { Sky } from './sky.js';
@@ -71,7 +72,7 @@ export class View {
     this.look = L; const s = L.sky || ['#1b1440', '#4a2f7a', '#c86a8a'], F = L.fog; this.scene.fog = F === false ? null : F ? new THREE.Fog(...F) : new THREE.Fog(s[1], 45, 520);
     const h = L.hemi || ['#d8d2f4', '#8a6a80', 1.3]; this.hemi.color.set(h[0]); this.hemi.groundColor.set(h[1]).lerp(this.hemi.color, .22); this.hemi.intensity = h[2] * .52; const k = L.sun || ['#fff0d6', 2.6]; this.sun.color.set(k[0]); this.sun.intensity = k[1] * 1.36;
     rim.value.set(L.rim || '#a58bff'); lit.rimK.value = L.rimK ?? 1; const fill = L.fill || []; lit.fill.value.set(fill[0] || h[0]).lerp(this.sun.color, fill[0] ? 0 : .35).multiplyScalar((fill[1] ?? 1) * .2); this.reach = this.look.roof ?? 60;
-    this.post.grade(L.grade); lamps.clear(); this.sky.set(L, this.quality ? 768 : 512); this.reflections(L); this.fresh = this.cold = true;
+    this.post.grade(L.grade); lamps.clear(); this.sky.set(L, this.quality && !HAND ? 768 : 512); this.reflections(L); this.fresh = this.cold = true;
   }
   // A little photo studio around the sky: soft boxes above and beside, so glaze, brass and steel have something to mirror.
   makeStudio() {
@@ -87,20 +88,23 @@ export class View {
   // Where to begin before anything has been measured: what worked last time, else a guess from the graphics card's name.
   firstTier() {
     try { const t = localStorage.getItem('zg.tier'); if (t !== null) return Math.max(0, Math.min(2, +t || 0)); } catch { /* storage may be blocked */ }
-    const gl = this.r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'), name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); return /swiftshader|llvmpipe|basic render/i.test(name) ? 0 : /intel|iris|uhd|mali|adreno|vega \d\b/i.test(name) ? 1 : 2;
+    const gl = this.r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'), name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); return /swiftshader|llvmpipe|basic render/i.test(name) ? 0 : HAND || /intel|iris|uhd|mali|adreno|vega \d\b/i.test(name) ? 1 : 2;
   }
-  setQuality(q) { this.quality = q; this.tier = q; this.scale = 1; this.pace.fails = 0; this.resize(); }
+  // Left to itself, a phone stops at the middle tier: the difference is hard to see in the hand and easy to feel as heat. High is there for the asking.
+  top = HAND ? 1 : 2;
+  setQuality(q) { this.quality = q; this.tier = this.auto ? Math.min(q, this.top) : q; this.scale = 1; this.pace.fails = 0; this.resize(); }
   resize() {
-    if (this.tier > this.quality || this.asked !== this.quality) { this.tier = this.quality; this.asked = this.quality; } const w = innerWidth, h = innerHeight, area = w * h, cap = [1.5e6, 2.6e6, 8e6][this.tier], screen = [2.1e6, 3.8e6, 8.4e6][this.tier], full = Math.min(devicePixelRatio || 1, Math.sqrt(screen / area)), dpr = Math.min(full, 2, Math.sqrt(cap / area)) * this.scale;
+    if (this.tier > this.quality || this.asked !== this.quality) { this.tier = this.quality; this.asked = this.quality; } const w = innerWidth, h = innerHeight, area = w * h, cap = (HAND ? [.8e6, 1.6e6, 2.6e6] : [1.5e6, 2.6e6, 8e6])[this.tier], screen = (HAND ? [1.5e6, 2.6e6, 3.6e6] : [2.1e6, 3.8e6, 8.4e6])[this.tier], full = Math.min(devicePixelRatio || 1, Math.sqrt(screen / area)), dpr = Math.min(full, 2, Math.sqrt(cap / area)) * this.scale;
     if (this.out?.w !== w || this.out?.h !== h || this.out?.full !== full) { this.out = { w, h, full }; this.r.setPixelRatio(full); this.r.setSize(w, h, false); } this.post.tier = this.tier; this.post.size(Math.round(w * dpr), Math.round(h * dpr), Math.round(w * full), Math.round(h * full));
-    const s = this.sun.shadow, n = [1536, 2048, 3072][this.tier]; if (s.mapSize.x !== n) { s.mapSize.set(n, n); s.map?.dispose(); s.map = null; } this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.pxH = h * dpr; this.sky.update(this.pxH); lamps.halo.material.uniforms.h.value = this.pxH;
+    const s = this.sun.shadow, n = (HAND ? [1024, 1536, 2048] : [1536, 2048, 3072])[this.tier]; if (s.mapSize.x !== n) { s.mapSize.set(n, n); s.map?.dispose(); s.map = null; } this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.pxH = h * dpr; this.sky.update(this.pxH); lamps.halo.material.uniforms.h.value = this.pxH;
   }
   // Watches the time between frames. Late for a while: draw fewer pixels, then a lower tier. On time for long: try going back up, less and less often if that keeps failing.
   keepPace() {
     const P = this.pace, now = performance.now(), ms = now - P.last; P.last = now; if (!this.auto || ms > 250 || ms < 1) return; P.avg += (ms - P.avg) * .05; if ((P.wait -= ms / 1000) > 0) return;
-    const late = P.avg > 19; P.bad = late ? P.bad + ms : Math.max(0, P.bad - ms * 2); P.good = P.avg < 17.4 ? P.good + ms : 0;
-    if (P.bad > (P.avg > 32 ? 400 : 1200)) { if (this.scale > .72) this.scale -= .14; else if (this.tier > 0) { this.tier--; this.scale = 1; } else if (this.scale > .55) this.scale -= .1; else { P.bad = 0; return; } if (P.raised) P.fails++; P.raised = false; P.bad = P.good = 0; P.wait = 1.5; P.avg = 16; this.keepTier(); this.resize(); }
-    else if (P.good > 12000 * (1 + P.fails * 2) && P.fails < 4 && (this.scale < 1 || this.tier < this.quality)) { if (this.scale < 1) this.scale = Math.min(1, this.scale + .14); else { this.tier++; this.scale = .86; } P.raised = true; P.good = 0; P.wait = 1.5; this.keepTier(); this.resize(); }
+    // A phone saving its battery shows 30 pictures a second whatever we do. If drawing far less changed nothing, put the picture back and stop asking.
+    if (P.calm) return; const late = P.avg > 19; if (late && P.bad > 300 && P.from && Math.abs(P.avg - 33.3) < 1.6 && Math.abs(P.from.avg - 33.3) < 1.6 && this.scale < P.from.scale - .2) { this.tier = P.from.tier; this.scale = P.from.scale; P.calm = true; this.keepTier(); this.resize(); return; } P.bad = late ? P.bad + ms : Math.max(0, P.bad - ms * 2); P.good = P.avg < 17.4 ? P.good + ms : 0;
+    if (P.bad > (P.avg > 32 ? 400 : 1200)) { P.from ||= { avg: P.avg, tier: this.tier, scale: this.scale }; if (this.scale > .72) this.scale -= .14; else if (this.tier > 0) { this.tier--; this.scale = 1; } else if (this.scale > .55) this.scale -= .1; else { P.bad = 0; return; } if (P.raised) P.fails++; P.raised = false; P.bad = P.good = 0; P.wait = 1.5; P.avg = 16; this.keepTier(); this.resize(); }
+    else if (P.good > 3000 && P.from) P.from = null; else if (P.good > 12000 * (1 + P.fails * 2) && P.fails < 4 && (this.scale < 1 || this.tier < Math.min(this.quality, this.top))) { if (this.scale < 1) this.scale = Math.min(1, this.scale + .14); else { this.tier++; this.scale = .86; } P.raised = true; P.good = 0; P.wait = 1.5; this.keepTier(); this.resize(); }
   }
   keepTier() { try { localStorage.setItem('zg.tier', this.tier); } catch { /* storage may be blocked */ } }
   // ---- each frame --------------------------------------------------------------------

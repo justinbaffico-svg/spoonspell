@@ -100,15 +100,15 @@ export class Stage {
   place(root, lat, lon, h, turn) { const p = this.globe(lat, lon, h), up = a.copy(p).normalize(); this.world.group.localToWorld(root.position.copy(p)); up.transformDirection(this.world.group.matrixWorld); q.setFromUnitVectors(Y, up); root.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(Y, turn)); }
   shoot(dt, title) {
     const c = this.cam, t = this.time, A = c.aspect, v = this.view_, narrow = Math.max(1, 1.6 / A);
-    if (title) { v.pos.set(Math.sin(t * .13) * 1.2, 6.4 + Math.sin(t * .17) * .4, 25 * narrow); v.look.set(0, 3.7, 0); } else { v.pos.copy(this.at).add(a.set(0, 2.3, 7.9)); v.look.copy(this.at).add(a.set(0, 1.45, 0)); }
-    const side = title ? .235 : .2, w = innerWidth, h = innerHeight, k = Math.min(1, 2 / A); this.shift += ((A < 1.2 ? 0 : side * k) - this.shift) * ease(this.k >= 1 ? 40 : 6, dt); c.setViewOffset(w, h, -w * this.shift, title ? h * .02 : 0, w, h);
+    if (title) { v.pos.set(Math.sin(t * .13) * 1.2, 6.4 + Math.sin(t * .17) * .4, 25 * narrow); v.look.set(0, 3.7, 0); } else { v.pos.copy(this.at).add(a.set(0, 2.3, A < 1 ? 17 : 7.9)); v.look.copy(this.at).add(a.set(0, 1.45, 0)); }
+    const side = title ? .235 : .2, w = innerWidth, h = innerHeight, k = Math.min(1, 2 / A); this.shift += ((A < 1.2 ? 0 : side * k) - this.shift) * ease(this.k >= 1 ? 40 : 6, dt); c.setViewOffset(w, h, -w * this.shift, title ? h * .02 : A < 1 ? h * .25 : 0, w, h);
     c.position.copy(v.pos); c.lookAt(v.look); if (this.k < 1 && this.wasPos) { this.k = Math.min(1, this.k + dt / .9); const e = this.k * this.k * (3 - 2 * this.k); a.copy(c.position); q.copy(c.quaternion); c.position.lerpVectors(this.wasPos, a, e); c.quaternion.copy(this.wasQ).slerp(q, e); } c.updateMatrixWorld();
     const f = title ? b.set(0, 3, 0) : b.copy(this.at); this.sun.target.position.copy(f); this.sun.position.copy(f).add(a.set(-13, 20, 15)); this.sun.intensity = title ? 3 : 1.35; this.spot.intensity = title ? 0 : 20;
   }
   // The sign keeps its place on the screen whatever the shape of the window.
   float(t, title) {
     const c = this.cam, s = this.sign; s.visible = title && this.signOn !== false && this.k > .5; if (!s.visible) return; const D = 6, H = 2 * D * Math.tan(c.fov * Math.PI / 360), W = H * c.aspect, safe = Math.min(W, H * 2), w = Math.min(safe * .47, H * .95), k = w / this.signW;
-    s.scale.setScalar(k); s.position.set(-safe / 2 + safe * .055 - W * this.shift, H * .17, -D);
+    s.scale.setScalar(k); s.position.set(-safe / 2 + safe * .055 - W * this.shift, H * (innerHeight < 520 && c.aspect > 1.5 ? .225 : .17), -D);
     for (const l of this.letters) { const age = (t - (this.born || 0)) * 1.6 - l.i * .07, e = age <= 0 ? .001 : 1 - Math.exp(-5 * age) * Math.cos(age * 9), f = l.float ? 1 : .22; l.G.position.copy(l.home).add(a.set(Math.sin(t * .5 + l.i * 2.1) * .02 * f, Math.sin(t * .8 + l.i * 1.7) * .09 * f, 0)); l.G.rotation.set(Math.sin(t * .6 + l.i) * .22 * f, Math.sin(t * .45 + l.i * .8) * .3 * f, l.turn + (l.float ? Math.sin(t * .4 + l.i * 2.6) * .2 : 0)); l.G.scale.setScalar(l.size * Math.max(.001, e)); }
     this.yolks?.forEach((y, i) => y.position.set(Math.sin(t * .9 + i) * .35, Math.cos(t * .7 + i * 2) * .35, .3));
   }

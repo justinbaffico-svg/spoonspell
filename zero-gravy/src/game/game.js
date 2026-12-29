@@ -9,7 +9,7 @@ import { sfx, music, listener, danger, enterLevel, vol } from '../engine/audio.j
 import { voiced } from '../engine/voice.js';
 import { Player } from './player.js';
 import { Builder } from './builder.js';
-import { Buttons } from './things.js';
+import { Buttons, Checkpoint } from './things.js';
 import { ENEMIES } from './enemies/index.js';
 import { Goose } from './goose.js';
 import { loadLevel } from '../levels/index.js';
@@ -28,10 +28,20 @@ export class Game {
   freeGraphics() { const drop = m => { for (const k of ['map', 'normalMap', 'emissiveMap', 'alphaMap']) m[k]?.dispose(); }; this.scene.traverse(o => { o.geometry?.dispose(); if (Array.isArray(o.material)) o.material.forEach(drop); else if (o.material) drop(o.material); }); }
   clear() { this.freeGraphics(); this.p?.tools.clear(); this.p?.model.root.removeFromParent(); this.p?.model.dispose?.(); this.goose?.remove(); this.goose = null; for (const o of this.actors) if (!o.dead) o.remove(); this.actors = []; this.space?.portals?.dispose(); this.space?.dispose(); this.fx.clear(); for (const o of [...this.scene.children]) if (!this.fixed.has(o) && !o.userData.keep) o.removeFromParent(); /* whatever a level put straight into the scene would otherwise hang in the sky of the next one */ if (this.coins) { this.coins.m.removeFromParent(); this.coins.m.dispose(); } this.space = null; this.p = null; }
   // Loads and enters a level. from: id of the level we came from (the hub uses it to place the hero).
-  async start(id, from = null) {
-    const ticket = this.ticket = (this.ticket || 0) + 1, L = await loadLevel(id); if (ticket !== this.ticket) return; this.clear(); this.level = L; this.from = from; this.space = new Space(this.scene); this.zones = []; this.views = []; this.ticks = []; this.timers = []; this.listeners = {}; this.coins = new Buttons(this); this.view.setLook(L.look); this.buttons = 0; this.levelTime = 0; this.over = false; this.slow = 1; this.startAt = { pos: [0, 0, 0], fwd: [0, 0, 1] };
-    const B = this.build = new Builder(this); L.build(B); this.space.finish(); const s = B.spot(this.startAt.pos, .1), f = new THREE.Vector3(...this.startAt.fwd); this.p = new Player(this, { pos: s.pos }); this.p.face(f, 1); this.p.setCheck(s.pos, this.p.fwd); this.p.look.identity(); for (const make of B.later) make(); this.goose = new Goose(this); this.cam.reset(); this.frozen = 0; this.cam.calm = this.save.opts.calm; this.cam.snap(this.p); this.mode = 'play'; enterLevel(L, this.save); music(L.song || 'space'); this.ui.start(this); L.begin?.(this); this.step(1 / 60); return L;
+  // check: the flag to carry on from, counting from 1 (see resume).
+  async start(id, from = null, check = 0) { const ticket = this.ticket = (this.ticket || 0) + 1, L = await loadLevel(id); if (ticket === this.ticket) return this.enter(L, from, check); }
+  enter(L, from, check) {
+    this.clear(); this.level = L; this.from = from; this.space = new Space(this.scene); this.zones = []; this.views = []; this.ticks = []; this.timers = []; this.listeners = {}; this.coins = new Buttons(this); this.view.setLook(L.look); this.buttons = 0; this.levelTime = 0; this.over = false; this.slow = 1; this.startAt = { pos: [0, 0, 0], fwd: [0, 0, 1] };
+    const B = this.build = new Builder(this); L.build(B); this.space.finish(); const s = B.spot(this.startAt.pos, .1), f = new THREE.Vector3(...this.startAt.fwd); this.p = new Player(this, { pos: s.pos }); this.p.face(f, 1); this.p.setCheck(s.pos, this.p.fwd); this.p.look.identity(); for (const make of B.later) make(); this.goose = new Goose(this); this.cam.reset(); this.frozen = 0; this.cam.calm = this.save.opts.calm; this.cam.snap(this.p); this.mode = 'play'; enterLevel(L, this.save); music(L.song || 'space'); this.ui.start(this); L.begin?.(this); this.step(1 / 60); if (check && L.resume) this.resume(check); return L;
   }
+  // ---- picking up where somebody left off ----
+  get flags() { return this.actors.filter(o => o.constructor === Checkpoint); }
+  // A flag was touched: remember which, so the next visit can begin there.
+  reached(flag) { if (!this.level.resume) return; this.save.check = this.flags.indexOf(flag) + 1; this.ui.store(); }
+  // Stands the hero at that flag. Only for levels marked `resume` in levels/index.js: in the others the world itself changes on the
+  // way (streets fold, pots nest), so they begin at the beginning. tests/resume.mjs checks every flag of every level that has it.
+  // resume: { 7: 6 } would send somebody who left at flag 7 back to flag 6.
+  resume(n) { const c = this.flags[(this.level.resume?.[n] ?? n) - 1]; if (!c) return; this.cam.cut(null); c.touch(this.p); this.save.check = n; this.p.respawn(true); }
   had(i) { return !!this.save.levels[this.level.id]?.[i]; }
   add(actor) { this.actors.push(actor); return actor; }
   spawn(type, pos, o = {}) { let E = ENEMIES[type]; if (!E) { console.warn('unknown enemy ' + type); E = ENEMIES.bunny; } return this.add(new E(this, { ...o, pos: pos.isVector3 ? pos : new THREE.Vector3(...pos) })); }

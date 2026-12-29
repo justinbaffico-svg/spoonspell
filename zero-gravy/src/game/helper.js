@@ -5,12 +5,12 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { Actor } from './actor.js';
 import { makeGoose } from './goose.js';
-import { input, guestPad, prefs } from '../engine/input.js';
+import { onPad, guestPad, prefs } from '../engine/input.js';
 const V = () => new THREE.Vector3(), a = V(), b = V(), ray = V(), ease = (r, dt) => 1 - Math.exp(-r * dt), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), q = new THREE.Quaternion(), E = new THREE.Euler();
 const REACH = 34, GRAB = .1, SHOUT = .3; // metres into the picture; and, as parts of the screen's height, how close is close enough
 const mouse = { x: 0, y: 0, moved: false, click: false };
-addEventListener('mousemove', e => { if (!prefs.guest || input.device === 'keys') return; mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = 1 - e.clientY / innerHeight * 2; mouse.moved = true; });
-addEventListener('pointerdown', () => { if (prefs.guest && input.device !== 'keys') mouse.click = true; });
+addEventListener('mousemove', e => { if (!prefs.guest || !onPad()) return; mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = 1 - e.clientY / innerHeight * 2; mouse.moved = true; });
+addEventListener('pointerdown', () => { if (prefs.guest && onPad()) mouse.click = true; });
 
 export class Helper extends Actor {
   constructor(G) { super(G, { r: 0 }); this.x = -.35; this.y = .35; this.vx = 0; this.vy = 0; this.idle = 99; this.cd = 0; this.k = 0; this.honk = 0; this.down = false; this.walking = false; this.test = null; /* { x, y, honk } for the tests */ this.root.visible = false; }
@@ -22,7 +22,7 @@ export class Helper extends Actor {
   read(dt) {
     const p = guestPad(), t = this.test; let honk = false, x = 0, y = 0; if (t) { this.vx = (t.x - this.x) * 9; this.vy = (t.y - this.y) * 9; if (Math.hypot(t.x - this.x, t.y - this.y) > .01) this.idle = 0; honk = !!t.honk; t.honk = false; }
     else if (p) { x = Math.abs(p.ax[0]) + Math.abs(p.ax[1]) > Math.abs(p.ax[2]) + Math.abs(p.ax[3]) ? p.ax[0] : p.ax[2]; y = Math.abs(p.ax[0]) + Math.abs(p.ax[1]) > Math.abs(p.ax[2]) + Math.abs(p.ax[3]) ? p.ax[1] : p.ax[3]; const d = Math.hypot(x, y); if (d < .18) x = y = 0; else this.idle = 0; this.vx += (x * 1.9 / this.G.view.cam.aspect * 1.6 - this.vx) * ease(9, dt); this.vy += (-y * 1.9 - this.vy) * ease(9, dt); const on = p.v.some((v, i) => (i < 4 || i === 6 || i === 7) && v > .5); honk = on && !this.down; this.down = on; const swap = p.v[4] > .5 || p.v[5] > .5; if (swap && !this.swap) { this.walking = !this.walking; this.idle = this.walking ? 99 : 0; } this.swap = swap; if (this.walking) { this.vx = this.vy = 0; this.idle = 99; honk = false; } }
-    else if (input.device !== 'keys') { if (mouse.moved) { this.idle = 0; mouse.moved = false; } if (this.idle < 6) { this.vx = (mouse.x - this.x) * 14; this.vy = (mouse.y - this.y) * 14; } honk = mouse.click; } else this.idle = 99;
+    else if (onPad()) { if (mouse.moved) { this.idle = 0; mouse.moved = false; } if (this.idle < 6) { this.vx = (mouse.x - this.x) * 14; this.vy = (mouse.y - this.y) * 14; } honk = mouse.click; } else this.idle = 99;
     mouse.click = false; this.x = clamp(this.x + this.vx * dt, -.97, .97); this.y = clamp(this.y + this.vy * dt, -.92, .92); if (honk) { this.idle = 0; this.shout(); }
   }
   update(dt) {

@@ -44,9 +44,9 @@ function serve() {
 }
 
 // ---- safety -----------------------------------------------------------------
-// The game may lock the mouse, go full screen and talk to a Sony gamepad (extra controller features). Nothing else.
+// The game may lock the mouse, go full screen, copy and paste tray codes, and talk to a Sony gamepad (extra controller features). Nothing else.
 function lockDown(ses) {
-  const allowed = new Set(['fullscreen', 'pointerLock', 'keyboardLock', 'hid']), ours = url => /^app:\/\/game(\/|$)/.test(String(url || ''));
+  const allowed = new Set(['fullscreen', 'pointerLock', 'keyboardLock', 'hid', 'clipboard-read', 'clipboard-sanitized-write']), ours = url => /^app:\/\/game(\/|$)/.test(String(url || ''));
   ses.setPermissionRequestHandler((wc, permission, done, details) => done(allowed.has(permission) && ours(details.requestingUrl || wc.getURL())));
   ses.setPermissionCheckHandler((wc, permission, origin) => allowed.has(permission) && ours(origin));
   ses.setDevicePermissionHandler(d => d.deviceType === 'hid' && d.device.vendorId === SONY && ours(d.origin));
@@ -101,6 +101,7 @@ function menu() {
   const mac = process.platform === 'darwin';
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(mac ? [{ role: 'appMenu' }] : [{ label: 'Game', submenu: [{ role: 'quit', label: 'Quit' }] }]),
+    { label: 'Edit', submenu: [{ role: 'copy' }, { role: 'paste' }] }, // for tray codes
     { label: 'View', submenu: [{ label: 'Toggle Full Screen', accelerator: mac ? 'Ctrl+Cmd+F' : 'F11', click: toggleFullScreen }, ...(app.isPackaged ? [] : [{ role: 'reload' }, { role: 'toggleDevTools' }])] },
     ...(mac ? [{ role: 'windowMenu' }] : []),
   ]));
